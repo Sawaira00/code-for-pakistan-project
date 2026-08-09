@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Trendify{% endblock %}
+{% block body %}
+<div class="landing-page">
+  <div class="land-bg-shape land-bg-1"></div>
+  <div class="land-bg-shape land-bg-2"></div>
+
+  <header class="land-header">
+    {% include 'partials/brand.html' %}
+    <nav class="land-nav">
+      <a href="{{ url_for('web.login') }}" class="btn btn-outline">Sign In</a>
+      <a href="{{ url_for('web.signup') }}" class="btn btn-primary">Get Started</a>
+    </nav>
+  </header>
+
+  <section class="land-hero">
+    <h1>Know What Is <span class="text-gradient">Trending</span> Before Everyone Else</h1>
+    <p class="hero-lead">
+      Analyze viral hashtags, top posts, and high-engagement creators before you run a campaign.
+      All insights come from your live social data updated every time you open the dashboard.
+    </p>
+    <div class="land-actions">
+      <a href="{{ url_for('web.signup') }}" class="btn btn-primary btn-lg">Get Started Free</a>
+    </div>
+  </section>
+
+  <section class="land-features">
+    <div class="feat-card">
+      <h3>Find creators to promote</h3>
+      <p>See which users get the most engagement so you can pick the right voice for your brand.</p>
+    </div>
+    <div class="feat-card">
+      <h3>Viral hashtags</h3>
+      <p>Know what’s trending before you plan posts or paid promotions.</p>
+    </div>
+    <div class="feat-card">
+      <h3>Top performing posts</h3>
+      <p>Spot winning content by likes, shares, views and viral score — all in one place.</p>
+    </div>
+  </section>
+
+  <footer class="land-footer">
+    <p>&copy; 2026 Trendify</p>
+  </footer>
+</div>
+{% endblock %}

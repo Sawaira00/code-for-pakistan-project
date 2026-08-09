@@ -1,0 +1,17 @@
+# Firebase credentials
+**/serviceAccountKey.json
+
+# Python
+__pycache__/
+**/__pycache__/
+*.pyc
+
+# Virtual environments
+.venv/
+**/.venv/
+venv/
+**/venv/
+
+# Environment variables
+.env
+**/.env

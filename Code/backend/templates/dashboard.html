@@ -1,0 +1,334 @@
+{% extends "base.html" %}
+{% block title %}Trendify{% endblock %}
+{% block body %}
+<div class="dash-layout">
+  <aside class="sidebar">
+    <div class="sb-head">
+      {% include 'partials/brand.html' %}
+    </div>
+    <nav class="sb-nav">
+      <a class="sb-item {% if filters.tab == 'dashboard' %}active{% endif %}"
+         href="{{ url_for('web.dashboard', tab='dashboard') }}">
+        <span class="sb-icon">&#9632;</span> Home
+      </a>
+      <a class="sb-item {% if filters.tab == 'hashtags' %}active{% endif %}"
+         href="{{ url_for('web.dashboard', tab='hashtags') }}">
+        <span class="sb-icon">#</span> Hashtags
+      </a>
+      <a class="sb-item {% if filters.tab == 'posts' %}active{% endif %}"
+         href="{{ url_for('web.dashboard', tab='posts') }}">
+        <span class="sb-icon">&#9650;</span> Viral Posts
+      </a>
+      <a class="sb-item {% if filters.tab == 'influencers' %}active{% endif %}"
+         href="{{ url_for('web.dashboard', tab='influencers') }}">
+        <span class="sb-icon">&#9675;</span> Promote
+      </a>
+    </nav>
+    <div class="sb-foot">
+      <div class="user-row">
+        <div class="user-av">{{ user_name[0]|upper }}</div>
+        <div class="user-name">{{ user_name }}</div>
+      </div>
+      <a href="{{ url_for('web.logout') }}" class="btn btn-outline btn-full" style="text-align:center;text-decoration:none">Sign out</a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1>
+          {% if filters.tab == 'hashtags' %}Trending Hashtags
+          {% elif filters.tab == 'posts' %}Viral Posts
+          {% elif filters.tab == 'influencers' %}Find Creators to Promote
+          {% else %}Home{% endif %}
+        </h1>
+        {% if show_results and report %}
+        <div class="topbar-sub">
+          {{ report.filter_label.platform }} · {{ report.filter_label.topic }}
+        </div>
+        {% endif %}
+      </div>
+
+    </header>
+
+    <div class="content">
+
+      {# ── DASHBOARD HOME TAB ── #}
+      {% if filters.tab == 'dashboard' %}
+      <div class="overview-welcome">
+        <div class="ov-hero">
+          <div class="ov-hero-text">
+            <h2>Hello, {{ user_name }}</h2>
+            <p><strong>Know What Is Trending Before Everyone Else</strong></p>
+          </div>
+        </div>
+
+        <div class="ov-cards">
+          <a class="ov-card" href="{{ url_for('web.dashboard', tab='hashtags') }}">
+            <div class="ov-card-icon">#</div>
+            <div class="ov-card-body">
+              <div class="ov-card-title">Trending Hashtags</div>
+              <div class="ov-card-desc">See which hashtags are gaining the most traction across platforms. Filter by platform, category, or sentiment to narrow down trends.</div>
+              <span class="ov-card-link">Explore Hashtags →</span>
+            </div>
+          </a>
+
+          <a class="ov-card" href="{{ url_for('web.dashboard', tab='posts') }}">
+            <div class="ov-card-icon">↑</div>
+            <div class="ov-card-body">
+              <div class="ov-card-title">Viral Posts</div>
+              <div class="ov-card-desc">Browse the most viral posts sorted by engagement or viral score. Filter by platform and topic to find content that matches your niche.</div>
+              <span class="ov-card-link">View Viral Posts →</span>
+            </div>
+          </a>
+
+          <a class="ov-card" href="{{ url_for('web.dashboard', tab='influencers') }}">
+            <div class="ov-card-icon">+</div>
+            <div class="ov-card-body">
+              <div class="ov-card-title">Promote Creators</div>
+              <div class="ov-card-desc">Find the best creators to promote your brand. See their follower count, post activity, and total engagement all in one table.</div>
+              <span class="ov-card-link">Find Creators →</span>
+            </div>
+          </a>
+        </div>
+
+        <div class="ov-how">
+          <h3>How it works</h3>
+          <div class="ov-steps">
+            <div class="ov-step">
+              <div class="ov-step-num">1</div>
+              <div class="ov-step-text">Pick a section from the sidebar — Hashtags, Viral Posts, or Promote.</div>
+            </div>
+            <div class="ov-step">
+              <div class="ov-step-num">2</div>
+              <div class="ov-step-text">Use the filters to select your Platform, Category, Sentiment, and Sort order.</div>
+            </div>
+            <div class="ov-step">
+              <div class="ov-step-num">3</div>
+              <div class="ov-step-text">Click <strong>Apply Filters</strong> — results load instantly from the database.</div>
+            </div>
+          </div>
+        </div>
+
+
+      </div>
+
+      {# ── HASHTAGS TAB ── #}
+      {% elif filters.tab == 'hashtags' %}
+      <form class="filter-bar" method="get" action="{{ url_for('web.dashboard') }}">
+        <input type="hidden" name="tab" value="hashtags">
+        <input type="hidden" name="apply" value="1">
+        <div class="fg">
+          <label>PLATFORM</label>
+          <select name="platform">
+            <option value="all" {% if filters.platform == 'all' %}selected{% endif %}>All Platforms</option>
+            {% for p in platforms %}
+            <option value="{{ p }}" {% if filters.platform == p %}selected{% endif %}>{{ p }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="fg">
+          <label>CATEGORY</label>
+          <select name="topic">
+            <option value="all" {% if filters.topic == 'all' %}selected{% endif %}>All Categories</option>
+            {% for t in topics %}
+            <option value="{{ t }}" {% if filters.topic == t %}selected{% endif %}>{{ t }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="fg">
+          <label>SENTIMENT</label>
+          <select name="sentiment">
+            <option value="all" {% if filters.sentiment == 'all' %}selected{% endif %}>All</option>
+            <option value="Positive" {% if filters.sentiment == 'Positive' %}selected{% endif %}>Positive</option>
+            <option value="Negative" {% if filters.sentiment == 'Negative' %}selected{% endif %}>Negative</option>
+            <option value="Neutral" {% if filters.sentiment == 'Neutral' %}selected{% endif %}>Neutral</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Apply Filters</button>
+      </form>
+
+      {% if not show_results %}
+      <div class="empty-state">
+        <h3>Find Trending Hashtags</h3>
+        <p>Select your filters above and click <strong>Apply Filters</strong> to load trending hashtags.</p>
+      </div>
+
+      {% elif load_error %}
+      <div class="table-card">
+        <p style="color:var(--danger)">Could not load data: {{ load_error }}</p>
+      </div>
+
+      {% else %}
+      <div class="table-card">
+        <div class="tc-head">
+          <h3>Trending Hashtags</h3>
+          <span class="tc-count">{{ report.hashtags|length }} results</span>
+        </div>
+        <div class="tag-row">
+          {% for t in report.hashtags[:12] %}
+          <span class="tag-pill">{{ t.hashtag }} <strong>{{ t.trend_score|fmt }}</strong></span>
+          {% endfor %}
+        </div>
+        <table>
+          <thead>
+            <tr><th>#</th><th>HASHTAG</th><th>CATEGORY</th><th>USES</th><th>ENGAGEMENT</th><th>TREND SCORE</th></tr>
+          </thead>
+          <tbody>
+            {% for t in report.hashtags %}
+            <tr>
+              <td><span class="rank {% if loop.index <= 3 %}gold{% endif %}">{{ loop.index }}</span></td>
+              <td class="accent-cell">{{ t.hashtag }}</td>
+              <td>{{ t.topic or '—' }}</td>
+              <td>{{ t.usage_count or '—' }}</td>
+              <td>{{ t.total_engagement|fmt }}</td>
+              <td><strong>{{ t.trend_score|fmt }}</strong></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+
+      {# ── VIRAL POSTS TAB ── #}
+      {% elif filters.tab == 'posts' %}
+      <form class="filter-bar" method="get" action="{{ url_for('web.dashboard') }}">
+        <input type="hidden" name="tab" value="posts">
+        <input type="hidden" name="apply" value="1">
+        <div class="fg">
+          <label>PLATFORM</label>
+          <select name="platform">
+            <option value="all" {% if filters.platform == 'all' %}selected{% endif %}>All Platforms</option>
+            {% for p in platforms %}
+            <option value="{{ p }}" {% if filters.platform == p %}selected{% endif %}>{{ p }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="fg">
+          <label>CATEGORY</label>
+          <select name="topic">
+            <option value="all" {% if filters.topic == 'all' %}selected{% endif %}>All Categories</option>
+            {% for t in topics %}
+            <option value="{{ t }}" {% if filters.topic == t %}selected{% endif %}>{{ t }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="fg">
+          <label>SENTIMENT</label>
+          <select name="sentiment">
+            <option value="all" {% if filters.sentiment == 'all' %}selected{% endif %}>All</option>
+            <option value="Positive" {% if filters.sentiment == 'Positive' %}selected{% endif %}>Positive</option>
+            <option value="Negative" {% if filters.sentiment == 'Negative' %}selected{% endif %}>Negative</option>
+            <option value="Neutral" {% if filters.sentiment == 'Neutral' %}selected{% endif %}>Neutral</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Apply Filters</button>
+      </form>
+
+      {% if not show_results %}
+      <div class="empty-state">
+        <h3>Discover Viral Posts</h3>
+        <p>Select a platform or category above and click <strong>Apply Filters</strong> to see the most viral posts.</p>
+      </div>
+
+      {% elif load_error %}
+      <div class="table-card">
+        <p style="color:var(--danger)">Could not load data: {{ load_error }}</p>
+      </div>
+
+      {% else %}
+      <div class="table-card">
+        <div class="tc-head">
+          <h3>Viral Posts</h3>
+          <span class="tc-count">{{ report.viral_posts|length }} results</span>
+        </div>
+        <table>
+          <thead>
+            <tr><th>#</th><th>USER</th><th>PLATFORM</th><th>CATEGORY</th><th>ENGAGEMENT</th><th>VIRAL SCORE</th></tr>
+          </thead>
+          <tbody>
+            {% for p in report.viral_posts[:5] %}
+            <tr>
+              <td><span class="rank {% if loop.index <= 3 %}gold{% endif %}">{{ loop.index }}</span></td>
+              <td>{{ p.username or p.user_id or '—' }}</td>
+              <td><span class="plat plat-{{ p.platform|lower }}">{{ p.platform }}</span></td>
+              <td>{{ p.topic or '—' }}</td>
+              <td><strong>{{ p.total_engagement|fmt }}</strong></td>
+              <td class="{% if (p.viral_coefficient or 0) > 1 %}viral-yes{% endif %}">
+                {{ '%.2f'|format(p.viral_coefficient or 0) }}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+
+      {# ── PROMOTE / CREATORS TAB ── #}
+      {% elif filters.tab == 'influencers' %}
+      <form class="filter-bar" method="get" action="{{ url_for('web.dashboard') }}">
+        <input type="hidden" name="tab" value="influencers">
+        <input type="hidden" name="apply" value="1">
+        <div class="fg">
+          <label>PLATFORM</label>
+          <select name="platform">
+            <option value="all" {% if filters.platform == 'all' %}selected{% endif %}>All Platforms</option>
+            {% for p in platforms %}
+            <option value="{{ p }}" {% if filters.platform == p %}selected{% endif %}>{{ p }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="fg">
+          <label>CATEGORY</label>
+          <select name="topic">
+            <option value="all" {% if filters.topic == 'all' %}selected{% endif %}>All Categories</option>
+            {% for t in topics %}
+            <option value="{{ t }}" {% if filters.topic == t %}selected{% endif %}>{{ t }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Apply Filters</button>
+      </form>
+
+      {% if not show_results %}
+      <div class="empty-state">
+        <h3>Find Creators to Promote</h3>
+        <p>Choose a platform or category and click <strong>Apply Filters</strong> to discover the best creators for your brand.</p>
+      </div>
+
+      {% elif load_error %}
+      <div class="table-card">
+        <p style="color:var(--danger)">Could not load data: {{ load_error }}</p>
+      </div>
+
+      {% else %}
+      <div class="table-card">
+        <div class="tc-head">
+          <h3>Best Creators for Promotion</h3>
+          <span class="tc-count">{{ report.influencers|length }} results</span>
+        </div>
+        <table>
+          <thead>
+            <tr><th>#</th><th>CREATOR</th><th>PLATFORM</th><th>FOLLOWERS</th><th>POSTS</th><th>TOTAL ENGAGEMENT</th></tr>
+          </thead>
+          <tbody>
+            {% for r in report.influencers[:5] %}
+            <tr>
+              <td><span class="rank {% if loop.index <= 3 %}gold{% endif %}">{{ loop.index }}</span></td>
+              <td>{{ r.username or r.user_id }}</td>
+              <td><span class="plat plat-{{ r.platform|lower }}">{{ r.platform }}</span></td>
+              <td>{% if r.followers %}{{ r.followers|fmt }}{% else %}—{% endif %}</td>
+              <td>{{ r.post_count }}</td>
+              <td><strong>{{ r.total_engagement|fmt }}</strong></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+
+      {% endif %}
+    </div>
+  </main>
+</div>
+{% endblock %}
